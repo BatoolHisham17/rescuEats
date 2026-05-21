@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1088852798225",
+    "project_id": "rescueats",
+    "storage_bucket": "rescueats.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1088852798225:android:7429b85038f7ab76d0fab0",
+        "android_client_info": {
+          "package_name": "com.example.softwar_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaJHiPgxq9l5jVdRN5h0ZSjfG_20mB36o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
