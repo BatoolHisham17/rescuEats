@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:softwar_project/core/theme/app_colors.dart';
 import 'package:softwar_project/core/theme/app_text_styles.dart';
-import 'package:softwar_project/features/auth/gateway_screen.dart';   
+import 'package:softwar_project/features/auth/forms/gateway_screen.dart';   
 import 'package:softwar_project/features/onboarding/onboarding_screen.dart';
 
 class SplashScreen extends StatefulWidget {
