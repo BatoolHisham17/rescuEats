@@ -30,8 +30,8 @@ void showCustomSnackBar(
         ],
       ),
       backgroundColor: isError
-          ? AppColors.primary.withOpacity(0.85)
-          : AppColors.secondary.withOpacity(0.85),
+          ? AppColors.primary.withValues(alpha: 0.85)
+          : AppColors.secondary.withValues(alpha: 0.85),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
