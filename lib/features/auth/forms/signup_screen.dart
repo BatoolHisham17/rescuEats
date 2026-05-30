@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:softwar_project/core/theme/app_colors.dart';
 import 'package:softwar_project/core/theme/app_text_styles.dart';
 import 'package:softwar_project/features/auth/forms/login_screen.dart';
-import 'package:softwar_project/services/auth_service.dart';
-import 'package:softwar_project/core/widgets/custom_snackbar.dart';
 import 'package:softwar_project/features/auth/forms/role_selection_screen.dart';
+import 'package:softwar_project/core/constants/temp_user_data.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -16,6 +16,7 @@ class SignUpScreen extends StatefulWidget {
 class _SignUpScreenState extends State<SignUpScreen> {
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -27,6 +28,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   void dispose() {
     _usernameController.dispose();
     _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -36,6 +38,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (email.isEmpty) return null;
     if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)) {
       return 'Invalid email format';
+    }
+    return null;
+  }
+
+  String? _validatePhone(String phone) {
+    if (phone.isEmpty) return 'Phone number is required';
+    if (!RegExp(r'^\+?[0-9]{7,15}$').hasMatch(phone)) {
+      return 'Invalid phone number';
     }
     return null;
   }
@@ -60,33 +70,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
     setState(() => _submitted = true);
 
     final emailError = _validateEmail(_emailController.text);
+    final phoneError = _validatePhone(_phoneController.text);
     final passwordError = _validatePassword(_passwordController.text);
     final confirmError = _validateConfirm(_confirmPasswordController.text);
 
     if (_usernameController.text.isEmpty ||
         _emailController.text.isEmpty ||
+        _phoneController.text.isEmpty ||
         _passwordController.text.isEmpty ||
         _confirmPasswordController.text.isEmpty ||
         emailError != null ||
+        phoneError != null ||
         passwordError != null ||
         confirmError != null) {
       return;
     }
 
-    // Firebase
-    final error = await AuthService().signUp(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
-      username: _usernameController.text.trim(),
+    // احفظي مؤقتاً بس لا ترسلي لـ Firebase
+    TempUserData.username = _usernameController.text.trim();
+    TempUserData.email = _emailController.text.trim();
+    TempUserData.phone = _phoneController.text.trim();
+    TempUserData.password = _passwordController.text;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const ChooseRoleScreen()),
     );
-    if (error != null) {
-      showCustomSnackBar(context, message: error, isError: true);
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const ChooseRoleScreen()),
-      );
-    }
   }
 
   @override
@@ -99,17 +108,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 41),
+               SizedBox(height: 41.h),
 
               SizedBox(
-                width: 329,
+                width: 329.w,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Hello...',
                       style: appText(
-                        size: 64,
+                        size: 64.sp,
                         color: const Color(0xFF1E1E1E),
                         font: 'dongle',
                         weight: FontWeight.w700,
@@ -121,7 +130,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           TextSpan(
                             text: 'sign up ',
                             style: appText(
-                              size: 38,
+                              size: 38.sp,
                               color: AppColors.orange,
                               font: 'dongle',
                               weight: FontWeight.w700,
@@ -130,7 +139,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           TextSpan(
                             text: 'to get started!',
                             style: appText(
-                              size: 38,
+                              size: 38.sp,
                               color: const Color(0xFF1E1E1E),
                               font: 'dongle',
                               weight: FontWeight.w700,
@@ -143,7 +152,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+               SizedBox(height: 24.h),
 
               _buildTextField(
                 hint: 'Enter your username',
@@ -152,7 +161,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ? 'Username is required'
                     : null,
               ),
-              const SizedBox(height: 16),
+               SizedBox(height: 16.h),
               _buildTextField(
                 hint: 'Enter your email',
                 controller: _emailController,
@@ -160,7 +169,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ? null
                     : _validateEmail(_emailController.text),
               ),
-              const SizedBox(height: 16),
+               SizedBox(height: 16.h),
+              _buildTextField(
+                hint: 'Enter your phone number',
+                controller: _phoneController,
+                errorText: _phoneController.text.isEmpty
+                    ? null
+                    : _validatePhone(_phoneController.text),
+              ),
+               SizedBox(height: 16.h),
               _buildTextField(
                 hint: 'Enter your password',
                 controller: _passwordController,
@@ -172,7 +189,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ? null
                     : _validatePassword(_passwordController.text),
               ),
-              const SizedBox(height: 16),
+               SizedBox(height: 16.h),
               _buildTextField(
                 hint: 'Confirm your password',
                 controller: _confirmPasswordController,
@@ -187,20 +204,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     : _validateConfirm(_confirmPasswordController.text),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               Container(
-                width: 261,
-                height: 42,
+                width: 261.w,
+                height: 42.h,
                 decoration: BoxDecoration(
                   color: AppColors.orange,
-                  borderRadius: BorderRadius.circular(50),
-                  border: Border.all(color: AppColors.primary, width: 2),
-                  boxShadow: const [
+                  borderRadius: BorderRadius.circular(50.r),
+                  border: Border.all(color: AppColors.primary, width: 2.w),
+                  boxShadow:  [
                     BoxShadow(
                       color: Color(0x40000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 4),
+                      blurRadius: 4.h,
+                      offset: Offset(0, 4.h),
                     ),
                   ],
                 ),
@@ -210,13 +227,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(50),
+                      borderRadius: BorderRadius.circular(50.r),
                     ),
                   ),
                   child: Text(
                     'Sign up',
                     style: appText(
-                      size: 36,
+                      size: 36.sp,
                       color: AppColors.white,
                       font: 'dongle',
                       weight: FontWeight.w700,
@@ -225,7 +242,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
 
-              const SizedBox(height: 255),
+               SizedBox(height: 190.h),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -233,7 +250,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   Text(
                     'Already have an account?  ',
                     style: appText(
-                      size: 24,
+                      size: 24.sp,
                       color: const Color(0xFF000000),
                       font: 'dongle',
                       weight: FontWeight.w700,
@@ -249,7 +266,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     child: Text(
                       'Login',
                       style: appText(
-                        size: 24,
+                        size: 24.sp,
                         color: AppColors.orange,
                         font: 'dongle',
                         weight: FontWeight.w700,
@@ -259,7 +276,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ],
               ),
 
-              const SizedBox(height: 40),
+               SizedBox(height: 40.h),
             ],
           ),
         ),
@@ -280,7 +297,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 329,
+          width: 329.w,
           height: 56,
           child: TextField(
             controller: controller,
@@ -291,16 +308,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: appText(
-                size: 20,
+                size: 20.sp,
                 color: const Color(0x6E000000),
                 font: 'alata',
                 weight: FontWeight.w400,
               ),
               filled: true,
               fillColor: AppColors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
+              contentPadding:  EdgeInsets.symmetric(
+                horizontal: 16.w,
+                vertical: 12.h,
               ),
               suffixIcon: showToggle
                   ? IconButton(
@@ -312,32 +329,32 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     )
                   : null,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
                 borderSide: BorderSide(
                   color: errorText != null ? Colors.red : AppColors.orange,
-                  width: 2,
+                  width: 2.w,
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
                 borderSide: BorderSide(
                   color: errorText != null ? Colors.red : AppColors.orange,
-                  width: 2,
+                  width: 2.w,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColors.primary, width: 2),
+                borderRadius: BorderRadius.circular(10.r),
+                borderSide: BorderSide(color: AppColors.primary, width: 2.w),
               ),
             ),
           ),
         ),
         if (errorText != null)
           Padding(
-            padding: const EdgeInsets.only(top: 4, left: 8),
+            padding:  EdgeInsets.only(top: 4.h, left: 8.w),
             child: Text(
               errorText,
-              style: appText(size: 14, color: Colors.red, font: 'alata'),
+              style: appText(size: 14.sp, color: Colors.red, font: 'alata'),
             ),
           ),
       ],

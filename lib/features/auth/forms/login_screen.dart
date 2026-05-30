@@ -4,6 +4,9 @@ import 'package:softwar_project/core/theme/app_colors.dart';
 import 'package:softwar_project/core/theme/app_text_styles.dart';
 import 'package:softwar_project/core/widgets/custom_snackbar.dart';
 import 'package:softwar_project/features/auth/forms/signup_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:softwar_project/features/provider/dashboard/donor_dashboard.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -51,8 +54,53 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
+
+      if (!mounted) return;
+
+      final user = FirebaseAuth.instance.currentUser;
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user!.uid)
+          .get();
+
+      final role = doc.data()?['role'] ?? '';
+      final username = doc.data()?['username'] ?? '';
+      final location = doc.data()?['location'] ?? '';
+
+      if (!mounted) return;
+
       showCustomSnackBar(context, message: 'Welcome back!');
+
+      if (role == 'Donor') {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                DonorDashboard(username: username, location: location),
+          ),
+          (route) => false,
+        );
+      } else if (role == 'Volunteer') {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                DonorDashboard(username: username, location: location),
+          ),
+          (route) => false,
+        );
+      } else if (role == 'Recipient') {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                DonorDashboard(username: username, location: location),
+          ),
+          (route) => false,
+        );
+      }
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       if (e.code == 'user-not-found') {
         showCustomSnackBar(
           context,
@@ -127,14 +175,14 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 200),
+              SizedBox(height: 200.h),
               // Hello Back!
               SizedBox(
-                width: 329,
+                width: 329.w,
                 child: Text(
                   'Hello Back!',
                   style: appText(
-                    size: 64,
+                    size: 64.sp,
                     color: const Color(0xFF1E1E1E),
                     font: 'dongle',
                     weight: FontWeight.w700,
@@ -142,7 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               // Email
               _buildTextField(
@@ -157,7 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   });
                 },
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16.h),
 
               _buildTextField(
                 hint: 'Enter your password',
@@ -175,11 +223,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 },
               ),
 
-              const SizedBox(height: 8),
+              SizedBox(height: 8.h),
 
               // Forgot Password
               SizedBox(
-                width: 329,
+                width: 329.w,
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: GestureDetector(
@@ -187,8 +235,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Text(
                       'Forgot password?',
                       style: appText(
-                        size: 24,
-                        color: const Color(0xCC000000),
+                        size: 24.sp,
+                        color: AppColors.black,
                         font: 'dongle',
                         weight: FontWeight.w700,
                       ).copyWith(height: 1),
@@ -197,12 +245,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(height: 24.h),
 
               // زر Login
               Container(
-                width: 261,
-                height: 42,
+                width: 261.w,
+                height: 42.h,
                 decoration: BoxDecoration(
                   color: AppColors.orange,
                   borderRadius: BorderRadius.circular(50),
@@ -227,7 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Text(
                     'Login',
                     style: appText(
-                      size: 36,
+                      size: 36.sp,
                       color: AppColors.white,
                       font: 'dongle',
                       weight: FontWeight.w700,
@@ -236,7 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              const SizedBox(height: 250),
+              SizedBox(height: 250.h),
 
               // Don't have an account?
               Row(
@@ -245,8 +293,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   Text(
                     "Don't have an account?  ",
                     style: appText(
-                      size: 24,
-                      color: const Color(0xFF000000),
+                      size: 24.sp,
+                      color: AppColors.black,
                       font: 'dongle',
                       weight: FontWeight.w700,
                     ).copyWith(height: 1),
@@ -261,7 +309,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Text(
                       'Sign up',
                       style: appText(
-                        size: 24,
+                        size: 24.sp,
                         color: AppColors.orange,
                         font: 'dongle',
                         weight: FontWeight.w700,
@@ -271,7 +319,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ],
               ),
 
-              const SizedBox(height: 40),
+              SizedBox(height: 40.h),
             ],
           ),
         ),
@@ -293,8 +341,8 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         SizedBox(
-          width: 329,
-          height: 56,
+          width: 329.w,
+          height: 56.h,
           child: TextField(
             controller: controller,
             obscureText: isPassword && !isVisible,
@@ -302,16 +350,16 @@ class _LoginScreenState extends State<LoginScreen> {
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: appText(
-                size: 20,
+                size: 20.sp,
                 color: const Color(0x6E000000),
                 font: 'alata',
                 weight: FontWeight.w400,
               ),
               filled: true,
               fillColor: AppColors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16.w,
+                vertical: 12.h,
               ),
               suffixIcon: showToggle
                   ? IconButton(
@@ -323,34 +371,34 @@ class _LoginScreenState extends State<LoginScreen> {
                     )
                   : null,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
                 borderSide: BorderSide(
                   color: errorText != null ? Colors.red : AppColors.orange,
-                  width: 2,
+                  width: 2.w,
                 ),
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(10.r),
                 borderSide: BorderSide(
                   color: errorText != null ? Colors.red : AppColors.orange,
-                  width: 2,
+                  width: 2.w,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: AppColors.primary, width: 2),
+                borderRadius: BorderRadius.circular(10.r),
+                borderSide: BorderSide(color: AppColors.primary, width: 2.w),
               ),
             ),
           ),
         ),
         if (errorText != null)
           SizedBox(
-            width: 329,
+            width: 329.w,
             child: Padding(
-              padding: const EdgeInsets.only(top: 4, left: 8),
+              padding:  EdgeInsets.only(top: 4.h , left: 8.w),
               child: Text(
                 errorText,
-                style: appText(size: 14, color: Colors.red, font: 'alata'),
+                style: appText(size: 14.sp, color: Colors.red, font: 'alata'),
               ),
             ),
           ),

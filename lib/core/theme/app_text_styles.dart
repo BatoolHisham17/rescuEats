@@ -9,12 +9,40 @@ TextStyle appText({
 }) {
   switch (font) {
     case 'alata':
-      return GoogleFonts.alata(fontSize: size, color: color, fontWeight: weight);
+      return GoogleFonts.alata(
+        fontSize: size,
+        color: color,
+        fontWeight: weight,
+      );
+    case 'donegal':
+      return GoogleFonts.donegalOne(
+        fontSize: size,
+        color: color,
+        fontWeight: weight,
+      );
     case 'crimson':
-      return GoogleFonts.crimsonText(fontSize: size, color: color, fontWeight: weight);
+      return GoogleFonts.crimsonText(
+        fontSize: size,
+        color: color,
+        fontWeight: weight,
+      );
     case 'dynapuff':
-      return GoogleFonts.dynaPuff(fontSize: size, color: color, fontWeight: weight);
+      return GoogleFonts.dynaPuff(
+        fontSize: size,
+        color: color,
+        fontWeight: weight,
+      );
+    case 'amiko':
+      return GoogleFonts.amiko(
+        fontSize: size,
+        color: color,
+        fontWeight: weight,
+      );
     default:
-      return GoogleFonts.dongle(fontSize: size, color: color, fontWeight: weight);
+      return GoogleFonts.dongle(
+        fontSize: size,
+        color: color,
+        fontWeight: weight,
+      );
   }
 }
